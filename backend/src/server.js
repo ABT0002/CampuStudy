@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-
+import studyGroupRoutes from './subsystems/study-group-management/studyGroupRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -17,7 +17,7 @@ app.get('/api/health', (req, res) => {
 });
 
 //endpoints for study group
-apps.use('/api/study-groups', studyGroupRoutes);
+app.use('/api/study-groups', studyGroupRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`)
