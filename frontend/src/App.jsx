@@ -353,7 +353,7 @@ function App() {
                   onChange={updateFilter}
                 >
                   <option value="">Any preference</option>
-                  <option value="Quiet">Quiet</option>
+                  <option value="Independent">Independent</option>
                   <option value="Collaborative">Collaborative</option>
                 </select>
               </div>

@@ -214,10 +214,8 @@ function CreateGroup({ onCancel, onCreated }) {
               value={form.studyPreference}
               onChange={handleChange}
             >
-              <option value="Collaborative">
-                Collaborative
-              </option>
-              <option value="Quiet">Quiet</option>
+              <option value="Collaborative">Collaborative</option>
+              <option value="Independent">Independent</option>
             </select>
           </div>
         </div>
