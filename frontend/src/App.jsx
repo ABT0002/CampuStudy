@@ -1,88 +1,52 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import GroupDetails from "./GroupDetails.jsx";
+import CreateGroup from "./CreateGroup.jsx";
 
-const studyGroups = [
-  {
-    id: 1,
-    course: "CS 1501",
-    subject: "Algorithms and Data Structures",
-    day: "Wednesday",
-    time: "3:00 PM",
-    period: "Afternoon",
-    location: "Hillman Library",
-    maxSize: 4,
-    members: 2,
-    expertise: "Beginner",
-    preference: "Collaborative",
-  },
-  {
-    id: 2,
-    course: "CS 1530",
-    subject: "Software Engineering",
-    day: "Thursday",
-    time: "5:00 PM",
-    period: "Evening",
-    location: "Hillman Library",
-    maxSize: 6,
-    members: 3,
-    expertise: "Intermediate",
-    preference: "Collaborative",
-  },
-  {
-    id: 3,
-    course: "CS 1550",
-    subject: "Operating Systems",
-    day: "Monday",
-    time: "2:00 PM",
-    period: "Afternoon",
-    location: "Sennott Square",
-    maxSize: 4,
-    members: 3,
-    expertise: "Intermediate",
-    preference: "Quiet",
-  },
-  {
-    id: 4,
-    course: "MATH 0220",
-    subject: "Calculus",
-    day: "Tuesday",
-    time: "10:00 AM",
-    period: "Morning",
-    location: "Posvar Hall",
-    maxSize: 5,
-    members: 2,
-    expertise: "Beginner",
-    preference: "Collaborative",
-  },
-  {
-    id: 5,
-    course: "CS 1501",
-    subject: "Algorithms Exam Review",
-    day: "Friday",
-    time: "1:00 PM",
-    period: "Afternoon",
-    location: "Hillman Library",
-    maxSize: 4,
-    members: 3,
-    expertise: "Advanced",
-    preference: "Quiet",
-  },
-  {
-    id: 6,
-    course: "INFSCI 0610",
-    subject: "Networks and Information",
-    day: "Wednesday",
-    time: "6:00 PM",
-    period: "Evening",
-    location: "Information Sciences Building",
-    maxSize: 6,
-    members: 4,
-    expertise: "Beginner",
-    preference: "Collaborative",
-  },
-];
+
+function convertBackendGroup(group) {
+  const meeting = group.meeting_time || "";
+  const days = [
+    "Monday", "Tuesday", "Wednesday", "Thursday",
+    "Friday", "Saturday", "Sunday"
+  ];
+
+  const day = days.find((d) =>
+    meeting.toLowerCase().includes(d.toLowerCase())
+  ) || "";
+
+  const time = day
+    ? meeting.replace(new RegExp(day, "i"), "").replace(/^[,\s-]+/, "").trim()
+    : meeting;
+
+  let period = "";
+  const match = time.match(/(\d{1,2})(?::\d{2})?\s*(AM|PM)/i);
+
+  if (match) {
+    const hour = Number(match[1]) % 12 +
+      (match[2].toUpperCase() === "PM" ? 12 : 0);
+
+    period = hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
+  }
+
+  return {
+    id: group.id,
+    course: group.subject,
+    subject: group.subject,
+    day,
+    time,
+    period,
+    location: group.location,
+    maxSize: group.max_size,
+    expertise: group.expertise_level
+      ? group.expertise_level.charAt(0).toUpperCase() +
+        group.expertise_level.slice(1)
+      : "",
+    preference: group.study_preference || "",
+  };
+}
+
 
 const emptyFilters = {
   course: "",
@@ -95,11 +59,55 @@ const emptyFilters = {
 };
 
 function App() {
+  const [studyGroups, setStudyGroups] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState("");
   const [filters, setFilters] = useState({ ...emptyFilters });
   const [appliedFilters, setAppliedFilters] = useState({ ...emptyFilters });
 
   // which group the student clicked "View details" on, starts as null (nothing clicked), which shows the search page
   const [selectedGroup, setSelectedGroup] = useState(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadGroups() {
+      try {
+        const response = await fetch("/api/study-groups");
+
+        if (!response.ok) {
+          throw new Error("Unable to load study groups.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.studyGroups)) {
+          throw new Error("Unexpected response from server.");
+        }
+
+        if (active) {
+          setStudyGroups(data.studyGroups.map(convertBackendGroup));
+          setApiError("");
+        }
+      } catch (error) {
+        if (active) {
+          setApiError(error.message);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadGroups();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
 
   function updateFilter(event) {
     const { name, value } = event.target;
@@ -119,6 +127,17 @@ function App() {
     setFilters({ ...emptyFilters });
     setAppliedFilters({ ...emptyFilters });
   }
+
+  function handleGroupCreated(newGroup) {
+  setStudyGroups((previous) => [
+    convertBackendGroup(newGroup),
+    ...previous,
+  ]);
+
+  setFilters({ ...emptyFilters });
+  setAppliedFilters({ ...emptyFilters });
+  setShowCreateForm(false);
+}
 
   // when a group is selected, show its details page instead of the search page
   if (selectedGroup) {
@@ -197,6 +216,23 @@ function App() {
             Search for groups that match your schedule and preferences.
           </p>
         </section>
+
+      <div className="create-group-toolbar">
+        <button
+          type="button"
+          className="search-button"
+          onClick={() => setShowCreateForm((previous) => !previous)}
+        >
+          {showCreateForm ? "Hide Create Group" : "+ Create Study Group"}
+        </button>
+      </div>
+
+      {showCreateForm && (
+        <CreateGroup
+          onCancel={() => setShowCreateForm(false)}
+          onCreated={handleGroupCreated}
+        />
+      )}
 
         <section className="search-panel" aria-labelledby="search-heading">
           <div className="panel-heading">
@@ -342,7 +378,7 @@ function App() {
           <div className="results-heading">
             <div>
               <h2 id="results-heading">Available Study Groups</h2>
-              <p>Showing sample groups for the frontend prototype.</p>
+              <p>Browse study groups stored in CampuStudy.</p>
             </div>
             <span className="results-count" role="status" aria-live="polite">
               {matchingGroups.length}{" "}
@@ -350,7 +386,16 @@ function App() {
             </span>
           </div>
 
-          {matchingGroups.length === 0 ? (
+          {loading ? (
+            <div className="empty-results">
+              <p>Loading study groups...</p>
+            </div>
+          ) : apiError ? (
+            <div className="empty-results" role="alert">
+              <h3>Unable to load study groups</h3>
+              <p>{apiError}</p>
+            </div>
+          ) : matchingGroups.length === 0 ? (
             <div className="empty-results">
               <h3>No matching groups found</h3>
               <p>
@@ -371,9 +416,6 @@ function App() {
                 <article className="group-card" key={group.id}>
                   <div className="group-card-top">
                     <span className="course-tag">{group.course}</span>
-                    <span className="availability-tag">
-                      {group.maxSize - group.members} spots left
-                    </span>
                   </div>
 
                   <h3>{group.subject}</h3>
@@ -387,8 +429,7 @@ function App() {
                       <strong>Where:</strong> {group.location}
                     </p>
                     <p>
-                      <strong>Members:</strong> {group.members}/
-                      {group.maxSize}
+                      <strong>Maximum size:</strong> {group.maxSize} students
                     </p>
                     <p>
                       <strong>Level:</strong> {group.expertise}
@@ -415,7 +456,7 @@ function App() {
         </section>
 
         <footer className="campus-footer">
-          CampuStudy · University of Pittsburgh · Frontend Prototype
+          CampuStudy · University of Pittsburgh · Study Group Finder
         </footer>
       </div>
     </main>
