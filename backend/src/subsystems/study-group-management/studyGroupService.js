@@ -1,7 +1,7 @@
 
 import * as studyGroupRepository from './studyGroupRepository.js';
 
-const createStudyGroup = (group, userId) => {
+const createStudyGroup = (group) => {
     // Check required fields
     const requiredFields = [
         'subject',
@@ -30,12 +30,7 @@ const createStudyGroup = (group, userId) => {
         );
     }
 
-    // Ensure the user is identified
-    if (!Number.isInteger(userId)) {
-        throw new Error('A valid signed-in user is required.');
-    }
-
-    // Create the group and assign its creator as administrator
+    
     return studyGroupRepository.createStudyGroup({
         ...group,
         subject: group.subject.trim(),
@@ -43,7 +38,7 @@ const createStudyGroup = (group, userId) => {
         location: group.location.trim(),
         expertiseLevel: group.expertiseLevel.trim(),
         studyPreference: group.studyPreference.trim(),
-        adminId: userId
+        adminId: null
     });
 };
 
