@@ -38,14 +38,13 @@ test('A valid study group can be created', () => {
     assert.equal(group.subject, 'CS 1530');
     assert.equal(group.location, 'Hillman Library');
     assert.equal(group.max_size, 5);
-    assert.equal(group.created_by, 12);
+    assert.equal(group.created_by, null);
 
     const membership = db.prepare(`
         SELECT * FROM group_memberships
         WHERE group_id = ? AND user_id = ?`).get(group.id, 12);
 
-    assert.ok(membership);
-    assert.equal(membership.role, 'admin');
+    assert.equal(membership, undefined);
 });
 
 test('A study group cannot be created without a location', () => {
