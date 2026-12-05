@@ -54,7 +54,7 @@ function CreateGroup({ onCancel, onCreated }) {
       meetingTime: formatMeetingTime(form.day, form.time),
       location: form.location.trim(),
       maxSize,
-      expertiseLevel: form.expertiseLevel,
+      expertiseLevel: form.expertiseLevel.toLowerCase(),
       studyPreference: form.studyPreference,
     };
 
