@@ -15,12 +15,20 @@ jobs:
         uses: actions/setup-node@v2
         
         with:
-          node-version: '22'
+          node-version: '24'
       
       - name: Install dependencies
         working-directory: ./frontend
         run: npm ci
       
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: npm ci
+      
+      - name: Initialize backend database
+        working-directory: ./backend
+        run: npm run db:init
+
       - name: Run build
         working-directory: ./frontend
         run: npm run build
@@ -32,16 +40,31 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v2
         with:
-          node-version: '22'
+          node-version: '24'
+
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: npm ci
       
-      - name: Install dependencies
+      - name: Initialize backend database
+        working-directory: ./backend
+        run: npm run db:init
+      
+      - name: Install frontend dependencies
         working-directory: ./frontend
         run: npm ci
       
       - name: Install Playwright
         working-directory: ./frontend
         run: npx playwright install --with-deps
-      
-      - name: Run Playwright tests
+
+      - name: Run backend tests
+        working-directory: ./backend
+        run: npm test
+
+      - name: Run frontend tests
         working-directory: ./frontend
         run: npx playwright test
+      
+      
+      
