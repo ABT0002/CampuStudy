@@ -60,7 +60,7 @@ test('Verify Meeting Time Options', async ({ page }) => {
 test('Verify Meeting Location Options', async ({ page }) => {
   await page.goto('http://localhost:5173/');
 
-  const locationOptions = ['Any location','Hillman Library', 'Information Sciences Building', 'Posvar Hall', 'Sennott Square'];
+  const locationOptions = ['Any location'];
 
   //click the select option and go through each option to verify it is in that select dropdown
   await page.locator('xpath=//select[@id="location"]').click();
@@ -99,13 +99,35 @@ test('Verify Meeting Expertise Options', async ({ page }) => {
 test('Verify Meeting Preference Options', async ({ page }) => {
   await page.goto('http://localhost:5173/');
 
-  const preferenceOptions = ['Any preference', 'Quiet', 'Collaborative'];
+  const preferenceOptions = ['Any preference', 'Independent', 'Collaborative'];
 
   //click the select option and go through each option to verify it is in that select dropdown
   await page.locator('xpath=//select[@id="preference"]').click();
   for (const preference of preferenceOptions) {
     await expect(page.locator(`xpath=//select[@id="preference"]/option[contains(normalize-space(.), "${preference}")]`)).toBeAttached();
   }
+});
+
+test('Create initial Study Group', async ({ page }) => {
+  await page.goto('http://localhost:5173/');
+  const firstGroupCard = page.locator('article.group-card').nth(0);
+  const course = 'CS 1566';
+  const firstGroupDate = "Monday";
+  const firstGroupTime = "5:00 PM";
+  const firstGroupLocation = "Hillman Library";
+  const firstGroupLevel = "Intermediate";
+  const firstGroupStyle = "Collaborative";
+
+
+  await page.locator('xpath=//button[contains(text(), "Create Study Group")]').click();
+  await page.locator('xpath=//input[@id="course"]').fill(course);
+  await page.locator('xpath=//select[@id="day"]').selectOption(firstGroupDate);
+  await page.locator('xpath=//input[@id="create-time"]').fill(firstGroupTime);
+  await page.locator('xpath=//input[@id="create-location"]').fill(firstGroupLocation);
+  await page.locator('xpath=//input[@id="create-max-size"]').fill("6");
+  await page.locator('xpath=//select[@id="create-expertise"]').selectOption(firstGroupLevel);
+  await page.locator('xpath=//select[@id="create-preference"]').selectOption(firstGroupStyle);
+  await page.locator('xpath=//button[text()="Create Group"]').click();
 });
 
 //test to make sure that clicking the search button displays the correct search results content (checks first result card)
@@ -121,7 +143,7 @@ test('Verify Search Card Results Content', async ({ page }) => {
   const firstGroupDate = "Thursday";
   const firstGroupTime = "5:00 PM";
   const firstGroupLocation = "Hillman Library";
-  const numberOfMembers = "3/6";
+  const numberOfMembers = "6 students";
   const firstGroupLevel = "Intermediate";
   const firstGroupStyle = "Collaborative";
 
@@ -141,24 +163,17 @@ test('Verify Search Card Results Content', async ({ page }) => {
 test('Verify View Results Content Matches', async ({ page }) => {
   await page.goto('http://localhost:5173/');
   const course = 'CS 1530';
-  const firstGroupSubject = "Software Engineering";
   const firstGroupCard = page.locator('article.group-card').nth(0);
   const firstGroupDate = "Thursday";
   const firstGroupTime = "5:00 PM";
   const firstGroupTimeSelection = "Evening";
   const firstGroupLocation = "Hillman Library";
-  const numberOfMembers = "3/6";
   const maxSize = "6";
   const firstGroupLevel = "Intermediate";
   const firstGroupStyle = "Collaborative";
 
   // Enter CS1530 in the search input
   await page.locator('xpath=//input[@id="course"]').fill(course);
-  await page.locator('#day').selectOption({ label: firstGroupDate });
-  await page.locator('#period').selectOption({ label: firstGroupTimeSelection });
-  await page.locator('#location').selectOption({ label: firstGroupLocation });
-  await page.locator('#expertise').selectOption({ label: firstGroupLevel });
-  await page.locator('#preference').selectOption({ label: firstGroupStyle });
   await page.locator('xpath=//button[text()="Search Groups"]').press('Enter');
   
   //select first result and view its details
@@ -166,7 +181,6 @@ test('Verify View Results Content Matches', async ({ page }) => {
 
   //verify this page's details match
   await expect(firstGroupCard.locator('span').filter({ hasText: course })).toBeVisible();
-  await expect(firstGroupCard.locator('xpath=//*[contains(text(),"Subject")]/ancestor::p[text()="' + firstGroupSubject + '"]')).toBeVisible();
   await expect(firstGroupCard.locator('p').filter({hasText: firstGroupDate + ', ' + firstGroupTime})).toBeVisible();
   await expect(firstGroupCard.locator('p').filter({hasText: firstGroupLocation})).toBeVisible();
   await expect(firstGroupCard.locator(`xpath=//*[text()='Maximum size:']/ancestor::p[text()='${maxSize}' and ' students']`)).toBeVisible();

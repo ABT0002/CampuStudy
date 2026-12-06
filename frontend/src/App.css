@@ -342,3 +342,43 @@ body {
     width: 100%;
   }
 }
+
+
+/* Sprint 6 - Create Study Group */
+
+.create-group-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.create-group-panel {
+  margin-bottom: 28px;
+  border-color: #b7cff1;
+}
+
+.form-error {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border: 1px solid #f0b6b6;
+  background: #fff1f1;
+  border-radius: 8px;
+  color: #a11c1c;
+  font-size: 14px;
+}
+
+.campus-app button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .create-group-toolbar {
+    justify-content: stretch;
+  }
+
+  .create-group-toolbar button {
+    width: 100%;
+  }
+}
+
