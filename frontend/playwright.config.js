@@ -73,10 +73,19 @@ export default defineConfig({
   ],
 
   /* Run your local dev server before starting the tests */
-  webServer: {
+  webServer: [
+  {
+    command: 'npm start',
+    cwd: '../backend',
+    url: 'http://localhost:5000/api/health',
+    reuseExistingServer: !process.env.CI,
+    timeout: 30000,
+  },
+  {
     command: 'npm run dev',
     url: 'http://localhost:5173/',
     reuseExistingServer: !process.env.CI,
   },
+  ]
 });
 
