@@ -1,193 +1,137 @@
 # CampuStudy
 
+**Repository:** https://github.com/ABT0002/CampuStudy
+
 ## Collaborators Involved in the Project
-1. Abel Sebhatu
-2. Joseph Maslanka
-3. Hannah Kuklinski
-4. Jon Chernus
-5. Tim Burda
-6. Muhammad Sayyad
+
+| Team Member | Contributions |
+|---|---|
+| Joseph Maslanka | Study Group Search UI (US9, PR #26) and its documentation (PR #29). Connected the search and the new Create Study Group form to the backend and fixed the expertise-level format mismatch (PR #39) |
+| Abel Sebhatu | Implemented the Express backend for creating and searching study groups, including saving new groups to SQLite and building search queries from the selected filters (PR #38) |
+| Muhammad Sayyad | Study Group Details page (US10, PR #30) and its documentation (PR #33). Final README and verification from a fresh clone |
+| Tim Burda | SQLite database schema, `npm run db:init` setup script, and database tests (PR #31) |
+| Hannah Kuklinski | Frontend CI pipeline with Playwright tests (PR #28), expanded to run the backend tests and check frontend–backend communication (PR #41) |
+| Jon Chernus | UML deployment diagram (Sprint 4) |
 
 ## Purpose
-CampuStudy helps students connect with study groups based on subject, schedule, and study preferences.
+
+CampuStudy helps students connect with study groups based on subject, schedule, and study preferences. Students often rely on friends, group chats, or social media to find study partners and even classmates in the same course may have different schedules, locations, and study preferences. CampuStudy helps students discover existing study groups or create one that matches their needs.
+
+**Example scenario:** Ben, a Pitt student enrolled in CS 1501 wants to find a study group before his midterm. He searches for CS 1501 groups that meet on Wednesday afternoons at the Hillman Library, opens a study group from the search results by clicking the **View details** button, reads its details and decides whether he wants to request an invitation to join the study group.
+
+**Core functionality:**
+1. **Find Existing Study Groups**
+   - Search and filter by subject, meeting time, location, group size, expertise level and study preferences (FR9)
+   - View a group's details to find a compatible group (FR10)
+2. **Create Your Own Study Group**
+   - Specify the subject, meeting time, location and maximum group size (FR3)
+   - Choose the expertise level and study preferences (FR3)
 
 ## Technology Stack
 
-CampuStudy uses a three-tier client-server architecture consisting of a React frontend, a Node.js/Express backend, and a SQLite database.
+CampuStudy uses a three-tier client-server architecture consisting of a React frontend, a Node.js/Express backend and a SQLite database
 
 | Layer | Technology | Justification |
 |---|---|---|
-| Language(s) | Javascript | Allows the team to use one language across frontend and backend, reducing development complexity. |
-| Frontend | React | Supports reusable interface components for study group searching, account pages, and forms, supporting our usability goal (NFR1). |
-| Backend | Node.js + Express | Provides a separate backend for handling application logic, authentication, and group management. Centralizing authorization checks supports our security design goal (NFR4) by preventing unauthorized changes to study groups. |
-| Database | SQLite | SQLite provides lightweight relational storage for users, study groups, invitations, and memberships. Its simple local setup makes it practical for our initial deployment, while supporting the group search and data management subsystems defined in Sprint 3. |
-| APIs / External Services (optional) | University authentication (planned) | Supports the Sprint 1 institutional authentication constraint (C2), subject to available university integration access. |
-| Deployment / Hosting (optional) | Local development computers | Allows the team to run and test the basic system without setting up paid hosting. |
-
-## Uncertainties
-+ University authentication is an uncertainty. We discussed in our group and thought it would be a good idea to introduce. However, we are unsure how feasible it will be to implement.
+| Language(s) | JavaScript | Allows the team to use one language across frontend and backend, reducing development complexity |
+| Frontend | React (with Vite) | Supports reusable interface components for searching, creating, and viewing study groups, supporting our usability goal (NFR1) |
+| Backend | Node.js + Express | Separates application logic and validation from the interface, preparing for authorization checks that support our security design goal (NFR4) |
+| Database | SQLite | Lightweight relational storage for users, study groups, memberships, and invitations, with a simple local setup |
+| Testing (CI) | Node.js, Playwright, GitHub Actions | Tests the backend and frontend automatically on every pull request and push |
 
 ## Architecture
 
-### Subsystem Decomposition
-
 ![Subsystem Decomposition](docs/subsystem-decomp.png)
-
-### Deployment Diagram
 
 ![Deployment Diagram](docs/deployment-diagram.png)
 
-### Project Structure
+- **Frontend:** React components handle group searching, creation and displaying group details.
+- **Backend:** Express separates request handling, validation, and database operations into distinct layers.
+- **Database:** SQLite stores study group information and supports retrieving and creating groups.
 
-CampuStudy follows the three-tier client-server architecture established in Sprint 3.
-
-| Subsystem (Sprint 3) | Folder | Status |
-|---|---|---|
-| User interface | `frontend/` | Running skeleton |
-| Account management | `backend/src/subsystems/account-management/` | Placeholder files |
-| Study group management | `backend/src/subsystems/study-group-management/` | Placeholder files |
-| Group search | `backend/src/subsystems/group-search/` | Placeholder files |
-| Membership/invitation | `backend/src/subsystems/membership-invitation/` | Placeholder files |
-| Data management | `backend/src/subsystems/data-management/` | Placeholder file |
-
-Other folders and files:
-
-- `backend/src/middleware/` — Planned authentication and error-handling middleware.
-- `backend/src/tests/` — Placeholder for backend tests.
-- `docs/` — Sprint 3 subsystem decomposition and Sprint 4 deployment diagrams.
-- `user-stories.md` — User stories and acceptance criteria.
-- `product-backlog.md` — Prioritized product backlog and MVP planning.
-
-## How to Run the Skeleton
-
-Only the frontend can be run at this point. The backend currently only installs the SQLite package; there is no server to start yet.
+| Subsystem | Folder |
+|---|---|
+| User interface | `frontend/src/` |
+| Study group management | `backend/src/subsystems/study-group-management/` |
+| Group search | `backend/src/subsystems/group-search/` |
+| Data management | `backend/src/subsystems/data-management/` |
+| Account management, Membership/invitation | `backend/src/subsystems/account-management/`, `membership-invitation/` (planned) |
 
 ## Prerequisites
 
-To run the frontend locally, you need:
-
 - Git
-- Node.js 20.19+ or 22.12+ (required by Vite) — tested with v24.21.0
-- npm (included with Node.js) — tested with 11.19.0
-- A modern web browser
+- Node.js 22.12+ (tested with v24.21.0)
+- npm (comes with Node.js) (tested with 11.19.0)
 
-## How to run frontend
+## How to Run the Application
+
+The backend and the frontend run separately, so use two terminals and keep both running.
+
+```
+git clone https://github.com/ABT0002/CampuStudy.git
+cd CampuStudy
+```
+
+**Backend (first terminal):**
+```
+# In repo root
+cd backend
+npm install
+npm start
+```
+The backend runs at `http://localhost:5000`
+
+**macOS users:** AirPlay Receiver uses port 5000. If the page shows "Unable to load study groups" or a 403 error, turn it off in **System Settings → General → AirDrop & Handoff**, then restart the backend.
+
+**Frontend (second terminal):**
 ```
 # In repo root
 cd frontend
 npm install
 npm run dev
 ```
-## How to initialize the database
-```
-# In repo root
-cd backend
-npm install
-npm run db:init
-```
-This creates `backend/db/campustudy.sqlite` with the `users`, `study_groups`, `group_memberships`, and `invitations` tables, and prints the tables it found. The backend also creates any missing tables whenever it opens the database.
-
-- The schema lives in `backend/src/subsystems/data-management/schema.sql`.
-- To start over with an empty database, delete the `backend/db/` folder and run `npm run db:init` again.
-- Set `DB_PATH` to use a different file, for example `DB_PATH=:memory:` for tests.
-- Run `npm test` (in `backend/`) to check that initialization and the database connection work. The tests use temporary databases and never touch `backend/db/`.
-- The `backend/db/` folder is git-ignored, so the local database is never committed.
+Open `http://localhost:5173/` in a browser.
 
 ## How to Verify the Application
 
-After running `npm run dev` inside the `frontend/` folder, the terminal should display a local development URL, typically:
+The database starts empty. To test the full create -> save -> search -> details workflow:
 
-`http://localhost:5173/`
-
-Opening that address in a browser should display:
-
-**Welcome to CampuStudy**
-
-*Find and connect with study groups at Pitt.*
-
-This confirms the frontend skeleton is working locally.
+1. Click **+ Create Study Group**, enter *CS 1501, Wednesday, 3:00 PM, Hillman Library, 4, Beginner, Collaborative*, and then click **Create Group**.
+2. Search for `CS 1501` on **Wednesday** and click on **Search Groups**.
+3. Click on **View details** then **Back to search results**. Check if the search filters are kept.
+4. Refresh the page (the group is still there because it is saved in the database)
 
 ## Validating Code Implementation with Pipelines
-### Frontend Pipeline
-After a team member makes a pull request or a push, the pipeline automatically runs a test for the frontend framework.
 
-**Pipeline PR:** [#[CI] Set Up Continuous Integration Pipeline PR](https://github.com/ABT0002/CampuStudy/pull/28)
-
-### BackendPipeline
-To be added after completion
+On every pull request and push, GitHub Actions runs two jobs:
+- **Build job:** makes sure all dependencies for the frontend, backend, and database install.
+- **Run Test:** initializes the database, adds test study groups, and runs the backend and frontend tests.
 
 ## Current Implementation Status
 
 ### Working
-
-- React application initialized using Vite.
-- Basic CampuStudy homepage implemented.
-- Frontend runs locally in a browser.
-- Folder structure that follows the Sprint 3 subsystem decomposition, with placeholder files for each backend subsystem.
-- Subsystem decomposition and deployment diagrams added.
-- SQLite package (better-sqlite3) and database connection set up in the backend.
+- Create a study group (US3, FR3)
+- Search for compatible study groups (US9, FR9)
+- View study group details (US10, FR10)
 
 ### Not Yet Implemented
+- University authentication (C2) and accounts (FR1, FR2)
+- Editing groups, inviting and removing members, accepting invitations, and leaving groups (FR4–FR8)
+- Requesting an invitation (FR11) and viewing joined groups (FR12)
 
-- Backend API functionality
-- SQLite database integration
-- University authentication
-- Account management
-- Study group creation and editing
-- Group searching and filtering
-- Invitation and membership management
+## Features
 
-The remaining features will be developed during future sprints.
+### Create a Study Group (US3)
+Students can create a new study group, which is saved in the SQLite database. Click **+ Create Study Group**, fill out the form, and click **Create Group**. Missing fields or a maximum group size under 2 show an error, and no group is created.
 
-## Study Group Search UI (Sprint 5 — US9)
+**Current Limitations:** Users do not sign in yet, so the creator is not assigned as the group's administrator.
 
-The Study Group Search UI allows students to find compatible study groups based on their preferences. This feature was implemented using React.
+### Study Group Search UI (US9)
+Students can find compatible study groups by course or subject, meeting day, time, location, maximum group size, expertise level, and study preferences. Enter a course or select filters and click **Search Groups**, or click **Clear Filters** to reset. A message is displayed when no groups match.
 
-### Features Implemented
-- Search for study groups by course or subject.
-- Filter groups by meeting day, time, location, maximum group size, expertise level, and study preferences.
-- Display matching study groups with their course, meeting details, membership count, and available spots.
-- Display a message when no groups match the selected filters.
-- Clear or change filters to search again.
-- Responsive interface for desktop and mobile screens.
+**Current Limitations:** The search page filters the groups in the browser. The backend search endpoint is available but not yet used by the page.
 
-### How to Use
-1. Start the React frontend using `npm run dev` inside the `frontend` folder.
-2. Open the local URL displayed in the terminal, typically `http://localhost:5173/`.
-3. Enter a course or select the desired search filters.
-4. Click **Search Groups** to display matching study groups.
-5. Click **Clear Filters** to reset the search.
+### Study Group Details Page (US10)
+The Study Group Details page allows students to view the details of any study group so they can decide whether they want to join it. Click the **View details** button on a search result to see the group's subject, meeting time, location, maximum group size, expertise level and study preference. **Back to search results** returns to the search results with the user's selected search filters kept intact.
 
-### Current Limitations
-The search currently uses sample study group data to demonstrate frontend functionality. Backend and SQLite database integration are still required for searching real study groups.
-
-**Related GitHub Issue:** [US9 — Search for compatible groups (#12)](https://github.com/ABT0002/CampuStudy/issues/12)
-
-**Implementation PR:** [#26 — Study Group Search UI](https://github.com/ABT0002/CampuStudy/pull/26)
-
-## Study Group Details Page (Sprint 5 — US10)
-
-The Study Group Details page allows students to view the details of a study group so they can decide whether to join it. This feature was implemented using React.
-
-### Features Implemented
-- Opens a study group's details from the search results using the "View details" button.
-- Display the group's subject, meeting time, location, maximum group size, expertise level and study preference.
-- "Request an invitation" button for students who are not members of a study group.
-- "Back to search results" button returns back to the search results with the selected user's search filters kept intact.
-
-### How to Use
-1. Start the React frontend using `npm run dev` inside the `frontend` folder.
-2. Open the local URL displayed in the terminal, typically `http://localhost:5173/`.
-3. Enter a course or select the desired search filters and click the "Search Groups" button to search for study groups.
-4. Click the "View details" button on a study group to open its details page.
-5. Click the "Back to search results" button to return to the search page.
-
-### Current Limitations
-The details page currently uses the same sample study group data as the search. Clicking the "Request an invitation" button currently displays a "coming soon" message (invitation requests will be added in US11).
-
-**Related GitHub Issue:** [US10 — View study group details (#13)](https://github.com/ABT0002/CampuStudy/issues/13)
-
-**Implementation PR:** [#30 — Study Group Details Page](https://github.com/ABT0002/CampuStudy/pull/30)
-
-
-GenAI usage Note: Please refer to CampuStudy Sprint 5 Implementation document pdf.
+**Current Limitations:** Clicking **Request an invitation** currently displays a "coming soon" message.
