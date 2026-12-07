@@ -136,3 +136,6 @@ Students can find compatible study groups by course or subject, meeting day, tim
 The Study Group Details page allows students to view the details of any study group so they can decide whether they want to join it. Click the **View details** button on a search result to see the group's subject, meeting time, location, maximum group size, expertise level and study preference. **Back to search results** returns to the search results with the user's selected search filters kept intact.
 
 **Current Limitations:** Clicking **Request an invitation** currently displays a "coming soon" message.
+
+## GenAI usage
+GenAI was used in making this project. Refer to doc for more information.
