@@ -77,11 +77,12 @@ cd CampuStudy
 # In repo root
 cd backend
 npm install
+npm run db:init
 npm start
 ```
 The backend runs at `http://localhost:5000`
 
-**macOS users:** AirPlay Receiver uses port 5000. If the page shows "Unable to load study groups" or a 403 error, turn it off in **System Settings → General → AirDrop & Handoff**, then restart the backend.
+**macOS users:** AirPlay Receiver uses port 5000. If the page shows "Unable to load study groups" or a 403 error, turn it off in **System Settings -> General -> AirDrop & Continuity -> Airplay Receiver (off)**, then restart the backend.
 
 **Frontend (second terminal):**
 ```
